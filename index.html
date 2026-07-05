@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Voice Note Keepsake</title>
+
+  <!-- Fonts: Fraunces (display), Cormorant Garamond (label/serif body), IBM Plex Mono (time readout) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind (utility layer only — bespoke visuals live in style.css) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP + Draggable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="vn-body">
+
+  <!-- Grain / linen overlay (pure SVG turbulence, blended over the scene) -->
+  <svg class="vn-grain" aria-hidden="true">
+    <filter id="vn-noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="noise"></feTurbulence>
+      <feColorMatrix in="noise" type="matrix"
+        values="0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0.9 0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#vn-noise)"></rect>
+  </svg>
+
+  <main id="stage" class="vn-stage">
+
+    <!-- ============ VIEW 1 — LANDING ============ -->
+    <section id="view-landing" class="vn-view vn-view--active" data-view="landing">
+      <div class="vn-landing">
+        <div class="vn-landing__visual" aria-hidden="true">
+          <div class="vn-landing__visual-ring"></div>
+          <div class="vn-landing__visual-dot"></div>
+        </div>
+
+        <span class="vn-tag" id="landing-tag">TAG HERE</span>
+
+        <h1 class="vn-heading">Voice&nbsp;note<br />keepsake</h1>
+
+        <p class="vn-sub">Turn the handle. Let it print itself out.</p>
+
+        <button id="btn-start" type="button" class="vn-btn">
+          <span>Start Here</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ VIEW 2 — INTERACTIVE CRANK ============ -->
+    <section id="view-interactive" class="vn-view vn-view--hidden" data-view="interactive">
+      <div class="vn-scene">
+
+        <div class="vn-scene__top">
+          <span class="vn-eyebrow">Turn the crank</span>
+          <label class="vn-volume" for="music-volume">
+            <span class="vn-volume__icon">♪</span>
+            <input id="music-volume" class="vn-volume__slider" type="range" min="0" max="1" step="0.05" value="0.45" />
+          </label>
+        </div>
+
+        <div class="vn-track">
+
+          <!-- Paper strip, hidden behind the dispenser until cranked out -->
+          <div id="paper" class="vn-paper">
+            <div class="vn-paper__photos" id="paper-photos"></div>
+            <p class="vn-paper__caption">a little letter, kept safe</p>
+
+            <div class="vn-letter" id="letter">
+              <div class="vn-letter__lines" id="letter-lines"></div>
+            </div>
+          </div>
+
+          <!-- Dispenser body + slot, fixed on the right -->
+          <div class="vn-dispenser" aria-hidden="true">
+            <div class="vn-dispenser__slot"></div>
+          </div>
+        </div>
+
+        <div class="vn-crank-mount" aria-hidden="false">
+          <div class="vn-crank-plate"></div>
+          <div id="crank-handle" class="vn-crank-handle" role="slider" aria-label="Crank handle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="vn-crank-handle__arm"></div>
+            <div class="vn-crank-handle__knob"></div>
+          </div>
+        </div>
+
+        <p class="vn-hint" id="vn-hint">Drag the handle clockwise to wind the note out</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/player.js"></script>
+  <script src="assets/js/crank.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

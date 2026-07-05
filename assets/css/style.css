@@ -1,0 +1,600 @@
+/* ==========================================================================
+   Voice Note Keepsake — bespoke visual layer
+   Token system:
+   --umber-deep   #241712   (base wood/linen shadow)
+   --umber-mid    #3c281c   (mid wood tone)
+   --umber-warm   #55392a   (lit wood highlight)
+   --brass        #a9814f   (warm brass accent — tag, button, hairlines)
+   --brass-bright #d4ab72
+   --cream        #f4f1ea   (paper stock)
+   --cream-shade  #e2ddce   (paper shadow tone)
+   --ink          #2a231c   (near-black warm ink)
+   --silver-hi    #f2f2f2
+   --silver-mid   #9a9a9a
+   --silver-low   #3d3d3d
+   ========================================================================== */
+
+:root {
+  --umber-deep: #241712;
+  --umber-mid: #3c281c;
+  --umber-warm: #55392a;
+  --brass: #a9814f;
+  --brass-bright: #d4ab72;
+  --cream: #f4f1ea;
+  --cream-shade: #e2ddce;
+  --ink: #2a231c;
+  --silver-hi: #f2f2f2;
+  --silver-mid: #9a9a9a;
+  --silver-low: #3d3d3d;
+
+  --font-display: "Fraunces", "Iowan Old Style", serif;
+  --font-label: "Cormorant Garamond", serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* Single source of truth for the photo strip's geometry — read by
+     both this stylesheet and app.js (via getComputedStyle), so the
+     slide distance JS calculates always matches what's actually
+     rendered, instead of relying on measuring an assembled layout
+     that can drift out of sync with it. Unitless: multiplied by 1px
+     in calc() below, and parsed as a plain number in JS. */
+  --photo-gap-px: 14;
+  --paper-pad-x-px: 20;
+  --paper-pad-top-px: 20;
+  --paper-pad-bottom-px: 16;
+  --photo-aspect-w: 4;
+  --photo-aspect-h: 5;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+body.vn-body {
+  min-height: 100dvh;
+  color: var(--cream);
+  font-family: var(--font-label);
+  background: var(--umber-deep);
+  overflow: hidden;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Background: dark linen / wood, pure gradients ---------- */
+.vn-stage {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  isolation: isolate;
+
+  background-image:
+    /* subtle diagonal linen weave */
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.05) 0px,
+      rgba(0, 0, 0, 0.05) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    /* warm directional light, upper right */
+    radial-gradient(
+      ellipse 120% 80% at 85% 8%,
+      var(--umber-warm) 0%,
+      transparent 55%
+    ),
+    /* deep vignette corners */
+    radial-gradient(
+      ellipse 140% 100% at 50% 100%,
+      var(--umber-deep) 0%,
+      transparent 60%
+    ),
+    linear-gradient(180deg, var(--umber-mid) 0%, var(--umber-deep) 70%, #150d09 100%);
+}
+
+.vn-grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+  z-index: 50;
+}
+
+/* ---------- Views ---------- */
+.vn-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vn-view--hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.vn-view--active {
+  visibility: visible;
+}
+
+/* ==========================================================================
+   LANDING VIEW
+   ========================================================================== */
+
+.vn-landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8vh 8vw 6vh;
+  max-width: 480px;
+}
+
+.vn-landing__visual {
+  position: relative;
+  width: min(58vw, 220px);
+  height: min(58vw, 220px);
+  margin-bottom: 3rem;
+  display: grid;
+  place-items: center;
+}
+
+.vn-landing__visual-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,0.18), transparent 45%),
+    conic-gradient(from 210deg, var(--brass-bright), var(--brass) 30%, var(--umber-warm) 55%, var(--brass) 78%, var(--brass-bright) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.15),
+    0 18px 40px -14px rgba(0,0,0,0.7),
+    0 2px 0 rgba(255,255,255,0.08) inset;
+  animation: vn-spin-slow 18s linear infinite;
+}
+
+.vn-landing__visual-dot {
+  position: relative;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--cream), var(--cream-shade) 70%);
+  box-shadow:
+    0 6px 18px rgba(0,0,0,0.5),
+    inset 0 -4px 8px rgba(0,0,0,0.12);
+}
+
+@keyframes vn-spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.vn-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  color: var(--brass-bright);
+  border: 1px solid rgba(212, 171, 114, 0.45);
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+  margin-bottom: 1.4rem;
+  background: rgba(255,255,255,0.03);
+}
+
+.vn-heading {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 9vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  margin: 0 0 0.9rem;
+  text-wrap: balance;
+}
+
+.vn-sub {
+  font-family: var(--font-label);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: rgba(244, 241, 234, 0.62);
+  margin: 0 0 2.6rem;
+}
+
+.vn-btn {
+  font-family: var(--font-label);
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--brass-bright), var(--brass) 85%);
+  border: none;
+  padding: 0.95em 2.4em;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.5) inset,
+    0 10px 24px -10px rgba(0,0,0,0.65);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vn-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.5) inset,
+    0 14px 30px -10px rgba(0,0,0,0.7);
+}
+
+.vn-btn:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+/* ==========================================================================
+   INTERACTIVE VIEW
+   ========================================================================== */
+
+.vn-scene {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  max-height: 900px;
+  display: flex;
+  flex-direction: column;
+  /* 2vw left/right — content spans 96% of screen width on mobile. */
+  padding: 3vh 2vw 3vh;
+  touch-action: none;
+}
+
+.vn-scene__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2vh;
+}
+
+.vn-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.24em;
+  color: rgba(244,241,234,0.5);
+  text-transform: uppercase;
+}
+
+.vn-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(212, 171, 114, 0.22);
+}
+
+.vn-volume__icon {
+  font-size: 0.9rem;
+  color: var(--brass-bright);
+}
+
+.vn-volume__slider {
+  width: 78px;
+  accent-color: var(--brass-bright);
+  cursor: pointer;
+}
+
+/* ---------- Track: dispenser + paper ---------- */
+.vn-track {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  /* Top margin for the paper: combined with .vn-scene's own top
+     padding (3vh) and the eyebrow/time row above, this lands the
+     paper's top edge at roughly ~20-25% down the actual screen.
+     Nudge this one value to move the paper up or down; it's the
+     easiest single knob for "how far from the top." */
+  padding-top: 15dvh;
+}
+
+.vn-dispenser {
+  position: absolute;
+  right: -4%;
+  top: 0;
+  height: 50dvh;
+  min-height: 260px;
+  width: 14%;
+  min-width: 46px;
+  border-radius: 14px 4px 4px 14px;
+  background: linear-gradient(90deg, #2b1c14, #1c110c 60%, #150c08);
+  box-shadow:
+    inset 4px 0 10px rgba(0,0,0,0.55),
+    -6px 0 18px rgba(0,0,0,0.4);
+  z-index: 4;
+}
+
+.vn-dispenser__slot {
+  position: absolute;
+  left: 8%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60%;
+  height: 4.5%;
+  min-height: 8px;
+  border-radius: 3px;
+  background: #0a0605;
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,0.9),
+    inset 0 -1px 1px rgba(255,255,255,0.04),
+    0 1px 0 rgba(255,255,255,0.05);
+}
+
+.vn-paper {
+  position: absolute;
+  right: 4%;
+  top: 0;
+  /* Exactly half the viewing screen's height, as requested. */
+  height: 50dvh;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  /* Fixed/viewport units here, NOT percentages — the paper's width is
+     intrinsic (max-content, sized to however many photos it holds),
+     so percentage padding would be calculated against a width that
+     is itself still being resolved from this very padding, collapsing
+     the photo row to zero height in some browsers. vw sidesteps the
+     circular dependency entirely. */
+  padding:
+    calc(var(--paper-pad-top-px) * 1px)
+    calc(var(--paper-pad-x-px) * 1px)
+    calc(var(--paper-pad-bottom-px) * 1px);
+  background: linear-gradient(155deg, var(--cream) 0%, var(--cream-shade) 100%);
+  border-radius: 18px 4px 4px 18px;
+  box-shadow:
+    0 30px 50px -20px rgba(0,0,0,0.65),
+    0 8px 18px -10px rgba(0,0,0,0.5),
+    inset 0 0 0 1px rgba(255,255,255,0.4);
+  z-index: 3;
+  will-change: transform;
+  /* Hidden until app.js measures the strip and sets an initial
+     transform — prevents a flash at the wrong position on load. */
+  visibility: hidden;
+}
+
+.vn-paper::before {
+  /* faint deckle-edge / fiber texture on the paper */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(0,0,0,0.025) 0, transparent 2px),
+    radial-gradient(circle at 70% 60%, rgba(0,0,0,0.02) 0, transparent 2px),
+    radial-gradient(circle at 40% 80%, rgba(0,0,0,0.025) 0, transparent 2px);
+  background-size: 34px 34px, 41px 41px, 29px 29px;
+  pointer-events: none;
+}
+
+/* ---------- Photo strip: any number of frames, side by side ---------- */
+.vn-paper__photos {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: calc(var(--photo-gap-px) * 1px);
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 120px;
+  justify-content: space-between;
+  padding: 0 calc(var(--photo-gap-px) * 1px);
+  /* height is set explicitly, in px, by app.js — this makes the
+     aspect-ratio width of each .vn-paper__photo cell below fully
+     deterministic, since it's derived from a definite pixel height
+     rather than one resolved through flex-grow distribution. */
+}
+
+.vn-paper__photo {
+  position: relative;
+  height: 100%;
+  aspect-ratio: var(--photo-aspect-w) / var(--photo-aspect-h);
+  flex: 0 0 auto;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(0,0,0,0.06);
+  background: var(--cream-shade);
+}
+
+.vn-paper__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vn-paper__photo img:not([src]),
+.vn-paper__photo img[src=""] {
+  display: none;
+}
+
+.vn-paper__photo-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,0.5), transparent 55%),
+    linear-gradient(160deg, #cdbfa1, #a98f68 45%, #7c6647 100%);
+}
+
+.vn-paper__photo.has-image .vn-paper__photo-fallback {
+  display: none;
+}
+
+.vn-paper__caption {
+  font-family: var(--font-label);
+  font-style: italic;
+  font-size: 0.78rem;
+  color: rgba(42, 35, 28, 0.55);
+  text-align: center;
+  margin: 0.7em 0 0.6em;
+}
+
+/* ---------- Letter: revealed as the paper rolls out ---------- */
+.vn-letter {
+  position: absolute;
+  bottom: 0px;
+  left: 0;
+  height: auto;
+  padding: 0px 0.3rem;
+  pointer-events: none;
+}
+
+.vn-letter__lines {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.2;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+
+.vn-letter__line {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 1.1rem;
+  line-height: 1.2;
+  color: rgba(42,35,28,0.95);
+  text-align: center;
+  display: inline;
+  white-space: nowrap;
+}
+
+/* ---------- Crank mount ---------- */
+.vn-crank-mount {
+  position: relative;
+  height: 20%;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.vn-crank-plate {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,0.55), transparent 40%),
+    linear-gradient(155deg, #cfcfcf 0%, #7c7c7c 35%, #4a4a4a 65%, #232323 100%);
+  box-shadow:
+    0 10px 22px -8px rgba(0,0,0,0.65),
+    inset 0 0 0 2px rgba(0,0,0,0.25),
+    inset 0 2px 3px rgba(255,255,255,0.5);
+}
+
+.vn-crank-handle {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  transform-origin: 50% 50%;
+}
+
+.vn-crank-handle:active {
+  cursor: grabbing;
+}
+
+.vn-crank-handle__arm {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46%;
+  height: 15px;
+  border-radius: 8px;
+  transform: translate(0, -50%);
+  background: linear-gradient(180deg, var(--silver-hi) 0%, #c9c9c9 22%, var(--silver-mid) 55%, #6a6a6a 80%, var(--silver-low) 100%);
+  box-shadow:
+    0 3px 6px rgba(0,0,0,0.5),
+    inset 0 1px 1px rgba(255,255,255,0.8),
+    inset 0 -1px 2px rgba(0,0,0,0.4);
+}
+
+.vn-crank-handle__knob {
+  position: absolute;
+  top: 50%;
+  right: -4%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  transform: translate(0, -50%);
+  background: radial-gradient(circle at 35% 28%, var(--silver-hi), #b8b8b8 45%, var(--silver-low) 100%);
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.55),
+    inset 0 1px 2px rgba(255,255,255,0.85),
+    inset 0 -2px 3px rgba(0,0,0,0.35);
+}
+
+.vn-crank-handle::after {
+  /* center pivot bolt, drawn above the plate */
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, var(--silver-hi), var(--silver-low) 80%);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(0,0,0,0.3);
+}
+
+.vn-hint {
+  text-align: center;
+  font-family: var(--font-label);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: rgba(244,241,234,0.45);
+  margin: 1.2rem 0 0;
+  transition: opacity 0.4s ease;
+}
+
+.vn-hint.is-hidden {
+  opacity: 0;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 360px) {
+  .vn-crank-plate,
+  .vn-crank-handle {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .vn-landing__visual-ring {
+    animation: none;
+  }
+  .vn-btn {
+    transition: none;
+  }
+}
